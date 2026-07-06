@@ -3,18 +3,19 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Verdant Rush</title>
-    <link rel="stylesheet" href="style.css">
+    <title>Soul Dominion</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%231fc4d6'/%3E%3Cpath d='M18 36c7 8 21 8 28 0' stroke='%2316322e' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='23' cy='25' r='4' fill='%2316322e'/%3E%3Ccircle cx='41' cy='25' r='4' fill='%2316322e'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="style.css?v=23">
   </head>
   <body>
     <main id="app" class="app">
-      <section id="gameWrap" class="game-wrap" aria-label="Verdant Rush game area">
+      <section id="gameWrap" class="game-wrap" aria-label="Soul Dominion game area">
         <div id="world" class="world">
           <div id="decorLayer" class="layer decor-layer"></div>
           <div id="pickupLayer" class="layer pickup-layer"></div>
           <div id="enemyLayer" class="layer enemy-layer"></div>
           <div id="effectLayer" class="layer effect-layer"></div>
-          <div id="player" class="player entity" aria-hidden="true"></div>
+          <div id="player" class="player entity" aria-hidden="true"><span class="equipped-wings"></span></div>
         </div>
         <div id="nightOverlay" class="night-overlay"></div>
 
@@ -22,6 +23,10 @@
           <div class="hud-card">
             <span class="hud-label">Stage</span>
             <strong id="stageValue">1-1</strong>
+          </div>
+          <div class="hud-card area-card">
+            <span class="hud-label">Area</span>
+            <strong id="areaValue">Bramble</strong>
           </div>
           <div class="hud-card">
             <span class="hud-label">Coins</span>
@@ -37,46 +42,53 @@
           </div>
           <div class="hud-card hearts" id="hearts" aria-label="Health"></div>
           <div id="powerStatus" class="power-status" aria-label="Active powers"></div>
+          <div id="weaponStatus" class="weapon-status" aria-label="Equipped weapon"></div>
+          <div id="wingStatus" class="wing-status hidden" aria-label="Equipped wings"></div>
           <button id="pauseBtn" class="icon-btn" type="button" aria-label="Pause game" title="Pause">
             <span class="pause-bars"></span>
           </button>
         </header>
+        <div id="skillHud" class="skill-hud" aria-label="Character skills"></div>
+        <div id="domainMeter" class="domain-meter hidden" aria-label="Void domain meter"></div>
         <div id="bossBar" class="boss-bar">
           <span id="bossName">Boss</span>
           <div><i id="bossFill"></i></div>
         </div>
 
         <div id="damageVignette" class="damage-vignette"></div>
+        <div id="touchControls" class="touch-controls" aria-hidden="true">
+          <div id="joystick" class="joystick">
+            <span id="stick" class="stick"></span>
+          </div>
+          <button id="touchAttackBtn" class="touch-attack" type="button" aria-label="Attack"></button>
+        </div>
 
         <section id="startScreen" class="screen active">
-          <div class="menu-panel">
-            <p class="eyebrow">Stage action survival</p>
-            <h1>Verdant Rush</h1>
-            <p class="summary">Fight through 10 stages, buy weapons, unlock characters, and defeat the boss named No One.</p>
-            <div class="difficulty" role="group" aria-label="Difficulty selection">
-              <button class="difficulty-btn active" type="button" data-difficulty="easy">
-                <strong>Calm</strong>
-                <span>Forgiving pace</span>
-              </button>
-              <button class="difficulty-btn" type="button" data-difficulty="normal">
-                <strong>Wild</strong>
-                <span>Balanced run</span>
-              </button>
-              <button class="difficulty-btn" type="button" data-difficulty="hard">
-                <strong>Feral</strong>
-                <span>Fast and dense</span>
-              </button>
+          <div class="menu-panel title-panel">
+            <div class="title-hero">
+              <p class="eyebrow">Offline soul slot</p>
+              <h1>Soul Dominion</h1>
+              <p class="summary">Enter a ridiculous boss gauntlet, build a broken soul, and make the dominion remember the profile that did it.</p>
+              <button id="startBtn" class="primary-btn start-command" type="button"><span>Start Game</span></button>
             </div>
-            <div class="menu-actions">
-              <button id="startBtn" class="primary-btn" type="button"><span>Start Run</span></button>
-              <button id="instructionsBtn" class="secondary-btn" type="button">Instructions</button>
-            </div>
-            <div class="menu-actions thin">
-              <button id="shopBtn" class="secondary-btn" type="button">Shop</button>
-              <button id="leaderboardBtn" class="secondary-btn" type="button">Leaderboard</button>
-              <button id="saveBtn" class="secondary-btn" type="button">Save File</button>
-              <button id="loadBtn" class="secondary-btn" type="button">Load File</button>
-              <input id="saveInput" type="file" accept="application/json,.json" hidden>
+
+            <div class="profile-dock">
+              <div class="profile-panel-head">
+                <span>Current soul</span>
+                <strong id="activeProfileValue">Rowell</strong>
+              </div>
+              <div id="profileSlots" class="profile-slots" aria-label="Profile slots"></div>
+              <div class="profile-actions">
+                <button id="createProfileBtn" class="secondary-btn" type="button">Create Soul</button>
+                <button id="renameProfileBtn" class="ghost-btn" type="button">Rename</button>
+              </div>
+              <div class="start-utilities">
+                <button id="instructionsBtn" class="ghost-btn" type="button">Instructions</button>
+                <button id="settingsBtn" class="ghost-btn" type="button">Sound On</button>
+                <button id="saveBtn" class="ghost-btn" type="button">Save File</button>
+                <button id="loadBtn" class="ghost-btn" type="button">Load File</button>
+                <input id="saveInput" type="file" accept="application/json,.json" hidden>
+              </div>
             </div>
           </div>
         </section>
@@ -88,9 +100,11 @@
             <ul class="instructions">
               <li>Use <strong>WASD</strong> or <strong>Arrow Keys</strong> to move.</li>
               <li>Press <strong>Space</strong> or <strong>J</strong> to attack.</li>
+              <li>Press <strong>1</strong> through <strong>5</strong> for character skills.</li>
+              <li>Start Game opens the gate lobby where story stages and boss-only gates can be chosen.</li>
               <li>Defeat enough enemies to summon each stage boss.</li>
-              <li>Open the shop between stages to buy weapons and characters.</li>
-              <li>Use Save File and Load File as the no-server database substitute.</li>
+              <li>Use Loadout between runs to buy, equip, and upgrade weapons or characters.</li>
+              <li>Your progress autosaves in this browser. Save File and Load File move it between machines.</li>
             </ul>
             <button id="backBtn" class="secondary-btn wide" type="button">Back</button>
           </div>
@@ -98,7 +112,7 @@
 
         <section id="shopScreen" class="screen shop-screen">
           <div class="menu-panel shop-panel">
-            <p class="eyebrow">Forest shop</p>
+            <p class="eyebrow">Soul armory</p>
             <h2>Spend your coins</h2>
             <div class="shop-wallet">Coins: <strong id="walletValue">0</strong></div>
             <div class="shop-grid" id="shopGrid"></div>
@@ -106,10 +120,109 @@
           </div>
         </section>
 
+        <section id="modeScreen" class="screen">
+          <div class="menu-panel gate-panel">
+            <div class="gate-head">
+              <div>
+                <p class="eyebrow">Choose gate</p>
+                <h2>Enter the Dominion</h2>
+                <p class="summary">Pick a story stage or jump straight into a boss gate when you want trouble immediately.</p>
+              </div>
+              <div class="gate-soul-card">
+                <span>Active soul</span>
+                <strong id="modeProfileValue">Rowell</strong>
+              </div>
+            </div>
+            <div class="equipped-strip lobby-strip">
+              <div>
+                <span>Weapon</span>
+                <strong id="equippedWeaponValue">Palm Strike</strong>
+              </div>
+              <div>
+                <span>Character</span>
+                <strong id="equippedCharacterValue">Blue</strong>
+              </div>
+              <div>
+                <span>Wings</span>
+                <strong id="equippedWingsValue">None</strong>
+              </div>
+              <div>
+                <span>Coins</span>
+                <strong id="modeCoinsValue">0</strong>
+              </div>
+              <div>
+                <span>Best gate</span>
+                <strong id="nextStagePreview">Bramble Gate</strong>
+              </div>
+              <div>
+                <span>Boss</span>
+                <strong id="nextBossPreview">Rootjaw</strong>
+              </div>
+            </div>
+            <div class="mode-toolbar">
+              <button id="adventureBtn" class="primary-btn" type="button">Start From Gate 1</button>
+              <button id="stageModeBtn" class="secondary-btn" type="button">Return To Best Gate</button>
+              <button id="modeInventoryBtn" class="secondary-btn" type="button">Loadout</button>
+              <button id="modeLeaderboardBtn" class="secondary-btn" type="button">Hall of Souls</button>
+            </div>
+            <div class="gate-section">
+              <div class="gate-section-head">
+                <span>Story stages</span>
+                <strong>Stages 1-9</strong>
+              </div>
+              <div id="stageSelectGrid" class="stage-select-grid" aria-label="Story stage select"></div>
+            </div>
+            <div class="gate-section boss-gate-section">
+              <div class="gate-section-head">
+                <span>Boss-only gates</span>
+                <strong>Final bosses</strong>
+              </div>
+              <div id="bossSelectGrid" class="stage-select-grid boss-select-grid" aria-label="Boss gate select"></div>
+            </div>
+            <button id="modeBackBtn" class="secondary-btn wide" type="button">Back</button>
+          </div>
+        </section>
+
+        <section id="inventoryScreen" class="screen shop-screen">
+          <div class="menu-panel shop-panel inventory-panel">
+            <p class="eyebrow">Loadout</p>
+            <h2>Choose your chaos</h2>
+            <div class="loadout-summary">
+              <div>
+                <span>Weapon</span>
+                <strong id="loadoutWeaponValue">Palm Strike</strong>
+              </div>
+              <div>
+                <span>Character</span>
+                <strong id="loadoutCharacterValue">Blue</strong>
+              </div>
+              <div>
+                <span>Coins</span>
+                <strong id="loadoutWalletValue">0</strong>
+              </div>
+              <div>
+                <span>Wings</span>
+                <strong id="loadoutWingsValue">None</strong>
+              </div>
+            </div>
+            <div class="loadout-tabs">
+              <button class="loadout-tab active" type="button" data-loadout-tab="weapons">Weapons</button>
+              <button class="loadout-tab" type="button" data-loadout-tab="characters">Characters</button>
+              <button class="loadout-tab" type="button" data-loadout-tab="wings">Wings</button>
+            </div>
+            <div id="weaponLoadoutGrid" class="shop-grid loadout-grid"></div>
+            <div id="characterLoadoutGrid" class="shop-grid loadout-grid hidden"></div>
+            <div id="wingsLoadoutGrid" class="shop-grid loadout-grid hidden"></div>
+            <aside id="skillDetails" class="skill-details"></aside>
+            <button id="inventoryBackBtn" class="secondary-btn wide" type="button">Back</button>
+          </div>
+        </section>
+
         <section id="leaderboardScreen" class="screen">
-          <div class="menu-panel compact">
-            <p class="eyebrow">Leaderboard</p>
-            <h2>Best runs</h2>
+          <div class="menu-panel compact hall-panel">
+            <p class="eyebrow">Accomplishments</p>
+            <h2>Hall of Souls</h2>
+            <div id="leaderboardStats" class="hall-stats"></div>
             <ol id="leaderboardList" class="leaderboard-list"></ol>
             <button id="leaderboardBackBtn" class="secondary-btn wide" type="button">Back</button>
           </div>
@@ -117,12 +230,16 @@
 
         <section id="stageClearScreen" class="screen">
           <div class="menu-panel compact">
-            <p class="eyebrow">Stage clear</p>
+            <p class="eyebrow">Gate opened</p>
             <h2 id="stageClearTitle">Level 1 cleared</h2>
             <p class="summary" id="stageClearText">The path opens deeper into the forest.</p>
+            <div class="portal-preview">
+              <span></span>
+            </div>
             <div class="menu-actions stacked">
-              <button id="nextStageBtn" class="primary-btn" type="button">Next Stage</button>
+              <button id="nextStageBtn" class="primary-btn" type="button">Enter Portal</button>
               <button id="shopStageBtn" class="secondary-btn" type="button">Shop</button>
+              <button id="inventoryStageBtn" class="secondary-btn" type="button">Inventory</button>
               <button id="menuStageBtn" class="ghost-btn" type="button">Main Menu</button>
             </div>
           </div>
@@ -135,6 +252,7 @@
             <div class="menu-actions stacked">
               <button id="resumeBtn" class="primary-btn" type="button">Resume</button>
               <button id="restartPauseBtn" class="secondary-btn" type="button">Restart</button>
+              <button id="settingsPauseBtn" class="secondary-btn" type="button">Sound On</button>
               <button id="menuPauseBtn" class="ghost-btn" type="button">Main Menu</button>
             </div>
           </div>
@@ -158,19 +276,22 @@
 
         <section id="creditsScreen" class="screen">
           <div class="menu-panel compact credits-panel">
-            <p class="eyebrow">The forest remembers</p>
-            <h2>You defeated No One</h2>
-            <p class="summary">The final boss had no name because it was every bad decision chasing you at once. You still won.</p>
+            <p class="eyebrow">The dominion remembers</p>
+            <h2>You defeated The One Above</h2>
+            <p class="summary">The architect of reality called you insignificant. The Hall of Souls disagreed.</p>
             <div class="credits-roll">
-              <span>Design: You and Codex</span>
-              <span>Final Boss: No One</span>
-              <span>Reward: bragging rights and very broken shop builds</span>
+              <span>Final Boss: The One Above</span>
+              <span id="creditsRewardText">Reward: bragging rights and very broken builds</span>
             </div>
             <button id="creditsMenuBtn" class="primary-btn wide" type="button">Main Menu</button>
           </div>
         </section>
       </section>
     </main>
-    <script src="script.js"></script>
+    <script src="scripts/content.js?v=6"></script>
+    <script src="scripts/save.js?v=3"></script>
+    <script src="scripts/input.js?v=2"></script>
+    <script src="scripts/audio.js?v=4"></script>
+    <script src="scripts/game.js?v=13"></script>
   </body>
 </html>
